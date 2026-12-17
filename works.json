@@ -6,7 +6,9 @@
     "date": "2026-04-09",
     "file": "tomo_流れ星アート.html",
     "type": "html",
-    "thumbnail": "tomo_流れ星アート.png"
+    "thumbnail": "tomo_流れ星アート.png",
+    "featured": true,
+    "featuredOrder": 1
   },
   {
     "id": "tomo_まわるネコ",
