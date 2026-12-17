@@ -126,7 +126,8 @@
     "date": "2026-12-17",
     "file": "好きな作品NO-1_人助け.html",
     "type": "html",
-    "thumbnail": "好きな作品NO-1_人助け.png"
+    "thumbnail": "好きな作品NO-1_人助け.png",
+    "featured": true
   },
   {
     "id": "好きな作品NO-1_宇宙戦争",
@@ -135,6 +136,7 @@
     "date": "2026-12-17",
     "file": "好きな作品NO-1_宇宙戦争.html",
     "type": "html",
-    "thumbnail": "好きな作品NO-1_宇宙戦争.png"
+    "thumbnail": "好きな作品NO-1_宇宙戦争.png",
+    "featured": true
   }
 ]
