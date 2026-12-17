@@ -7,7 +7,7 @@
     "file": "tomo_流れ星アート.html",
     "type": "html",
     "thumbnail": "tomo_流れ星アート.png",
-    "featured": true,
+    "featured": false,
     "featuredOrder": 0
   },
   {
@@ -18,7 +18,7 @@
     "file": "tomo_まわるネコ.html",
     "type": "html",
     "thumbnail": "tomo_まわるネコ.png",
-    "featured": true
+    "featured": false
   },
   {
     "id": "gouki_ぐるぐる",
