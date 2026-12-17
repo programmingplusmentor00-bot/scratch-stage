@@ -13,6 +13,7 @@
       --accent: #6366f1;
       --accent2: #f43f5e;
       --green: #22c55e;
+      --gold: #fbbf24;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --radius: 14px;
@@ -116,13 +117,13 @@
     }
     .back-link:hover { background: #475569; }
 
-    main { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+    main { max-width: 900px; margin: 0 auto; padding: 40px 24px 120px; }
 
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
-      margin-bottom: 40px;
+      margin-bottom: 32px;
     }
     .stat-card {
       background: var(--surface);
@@ -141,6 +142,26 @@
     .stat-num.visible { color: var(--green); }
     .stat-num.hidden { color: var(--accent2); }
     .stat-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    /* ⭐ イチオシ欄の設定パネル */
+    .featured-panel {
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .featured-panel-title {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      color: var(--gold);
+    }
+    .featured-panel-sub { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
 
     .section-title {
       font-family: 'Nunito', sans-serif;
@@ -167,6 +188,10 @@
     .work-item.is-hidden {
       opacity: 0.5;
       border-style: dashed;
+    }
+    .work-item.is-featured {
+      border-color: var(--gold);
+      box-shadow: inset 4px 0 0 var(--gold);
     }
     .work-thumb {
       width: 80px;
@@ -205,6 +230,9 @@
     .btn:hover { opacity: 0.85; transform: translateY(-1px); }
     .btn-show { background: var(--green); color: white; }
     .btn-hide { background: #f59e0b; color: white; }
+    .btn-feature { background: var(--border); color: var(--text); }
+    .btn-unfeature { background: var(--gold); color: #422006; }
+    .btn-section { background: var(--gold); color: #422006; flex-shrink: 0; }
 
     .save-bar {
       position: fixed;
@@ -237,6 +265,8 @@
     @media(max-width: 600px) {
       .stats { grid-template-columns: 1fr; }
       .work-item { flex-wrap: wrap; }
+      .work-actions { flex-wrap: wrap; }
+      .featured-panel { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -280,6 +310,14 @@
       </div>
     </div>
 
+    <div class="featured-panel">
+      <div>
+        <div class="featured-panel-title">⭐ 今月のイチオシ作品の欄</div>
+        <div class="featured-panel-sub" id="featured-sub"></div>
+      </div>
+      <button class="btn btn-section" id="featured-toggle-btn" onclick="toggleSection()"></button>
+    </div>
+
     <div class="section-title">作品いちらん</div>
     <div class="work-list" id="work-list">
       <div class="empty">よみこみちゅう…</div>
@@ -289,14 +327,16 @@
 
 <!-- 保存バー -->
 <div class="save-bar" id="save-bar">
-  <span>⚠️ 変更があります。保存してください。</span>
+  <span id="save-msg">⚠️ 変更があります。保存してください。</span>
   <button class="save-btn" onclick="saveChanges()">💾 保存する</button>
 </div>
 
 <script>
   const PASSWORD = 'mentor00';
   let works = [];
-  let changed = false;
+  let settings = { featuredVisible: true };
+  let worksChanged = false;
+  let settingsChanged = false;
 
   // ===== ログイン =====
   function login() {
@@ -316,7 +356,7 @@
     if (e.key === 'Enter') login();
   });
 
-  // ===== 作品読み込み =====
+  // ===== 作品・設定の読み込み =====
   async function loadWorks() {
     try {
       const res = await fetch('works.json?t=' + Date.now());
@@ -324,7 +364,23 @@
     } catch(e) {
       works = [];
     }
+    try {
+      const res = await fetch('settings.json?t=' + Date.now());
+      if (res.ok) settings = Object.assign({ featuredVisible: true }, await res.json());
+    } catch(e) {}
     renderList();
+  }
+
+  // ===== 変更フラグと保存バー =====
+  function markChanged(kind) {
+    if (kind === 'works') worksChanged = true;
+    if (kind === 'settings') settingsChanged = true;
+    const files = [];
+    if (worksChanged) files.push('works.json');
+    if (settingsChanged) files.push('settings.json');
+    document.getElementById('save-msg').textContent =
+      '⚠️ 変更があります。保存してください(' + files.join('、') + ')';
+    document.getElementById('save-bar').classList.add('visible');
   }
 
   // ===== 一覧描画 =====
@@ -338,6 +394,8 @@
     document.getElementById('stat-visible').textContent = visible;
     document.getElementById('stat-hidden').textContent  = hidden;
 
+    renderFeaturedPanel();
+
     if (total === 0) {
       list.innerHTML = '<div class="empty">作品がまだありません</div>';
       return;
@@ -346,7 +404,9 @@
     list.innerHTML = '';
     [...works].sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(work => {
       const item = document.createElement('div');
-      item.className = 'work-item' + (work.hidden ? ' is-hidden' : '');
+      item.className = 'work-item'
+        + (work.hidden ? ' is-hidden' : '')
+        + (work.featured === true ? ' is-featured' : '');
       item.dataset.id = work.id;
 
       const thumbHTML = work.thumbnail
@@ -361,16 +421,43 @@
         ? `<button class="btn btn-show" onclick="toggleHidden('${work.id}', false)">✅ 表示する</button>`
         : `<button class="btn btn-hide" onclick="toggleHidden('${work.id}', true)">🙈 非表示</button>`;
 
+      const featureBtnHTML = work.featured === true
+        ? `<button class="btn btn-unfeature" onclick="toggleFeatured('${work.id}', false)">⭐ イチオシ中(はずす)</button>`
+        : `<button class="btn btn-feature" onclick="toggleFeatured('${work.id}', true)">☆ イチオシにする</button>`;
+
       item.innerHTML = `
         <div class="work-thumb">${thumbHTML}</div>
         <div class="work-info">
           <div class="work-title">${esc(work.title)}</div>
-          <div class="work-meta">✏️ ${esc(work.author || 'なまえなし')} ／ 📅 ${dateStr}${work.hidden ? ' ／ 🙈 非表示中' : ''}</div>
+          <div class="work-meta">✏️ ${esc(work.author || 'なまえなし')} ／ 📅 ${dateStr}${work.featured === true ? ' ／ ⭐ イチオシ' : ''}${work.hidden ? ' ／ 🙈 非表示中' : ''}</div>
         </div>
-        <div class="work-actions">${btnHTML}</div>`;
+        <div class="work-actions">${featureBtnHTML}${btnHTML}</div>`;
 
       list.appendChild(item);
     });
+  }
+
+  // ===== イチオシ欄パネル =====
+  function renderFeaturedPanel() {
+    const count = works.filter(w => w.featured === true && !w.hidden).length;
+    const visible = settings.featuredVisible !== false;
+    const sub = document.getElementById('featured-sub');
+    const btn = document.getElementById('featured-toggle-btn');
+
+    let text = `イチオシの作品: ${count}件(目安は3作品まで)`;
+    if (!visible) {
+      text += '<br>欄は非表示中です。イチオシの作品も、通常の作品一覧に表示されます。';
+    } else if (count === 0) {
+      text += '<br>イチオシの作品がないため、ギャラリーには欄が表示されません。';
+    }
+    sub.innerHTML = text;
+    btn.textContent = visible ? '🙈 欄を非表示にする' : '✅ 欄を表示する';
+  }
+
+  function toggleSection() {
+    settings.featuredVisible = !(settings.featuredVisible !== false);
+    markChanged('settings');
+    renderFeaturedPanel();
   }
 
   // ===== 表示/非表示切り替え =====
@@ -378,26 +465,48 @@
     const work = works.find(w => w.id === id);
     if (!work) return;
     work.hidden = hide;
-    changed = true;
-    document.getElementById('save-bar').classList.add('visible');
+    markChanged('works');
     renderList();
   }
 
-  // ===== 保存（works.jsonをダウンロード） =====
-  function saveChanges() {
-    const json = JSON.stringify(works, null, 2);
+  // ===== イチオシ切り替え =====
+  function toggleFeatured(id, on) {
+    const work = works.find(w => w.id === id);
+    if (!work) return;
+    work.featured = on;
+    markChanged('works');
+    renderList();
+  }
+
+  // ===== 保存（JSONをダウンロード） =====
+  function download(filename, data) {
+    const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href     = url;
-    a.download = 'works.json';
+    a.download = filename;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function saveChanges() {
+    const files = [];
+    if (worksChanged) {
+      download('works.json', works);
+      files.push('works.json');
+    }
+    if (settingsChanged) {
+      // 2つ目のダウンロードがブラウザにブロックされにくいよう、少し間を空ける
+      setTimeout(() => download('settings.json', settings), worksChanged ? 600 : 0);
+      files.push('settings.json');
+    }
 
     document.getElementById('save-bar').classList.remove('visible');
-    changed = false;
+    worksChanged = false;
+    settingsChanged = false;
 
-    alert('works.json をダウンロードしました！\nGitHubの works.json をこのファイルで上書きしてください。');
+    alert(files.join(' と ') + ' をダウンロードしました！\nGitHubの同じ名前のファイルを、ダウンロードしたファイルで上書きしてください。');
   }
 
   function esc(str) {
