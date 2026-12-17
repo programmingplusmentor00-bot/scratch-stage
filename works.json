@@ -17,7 +17,8 @@
     "date": "2026-04-10",
     "file": "tomo_まわるネコ.html",
     "type": "html",
-    "thumbnail": "tomo_まわるネコ.png"
+    "thumbnail": "tomo_まわるネコ.png",
+    "featured": true
   },
   {
     "id": "gouki_ぐるぐる",
