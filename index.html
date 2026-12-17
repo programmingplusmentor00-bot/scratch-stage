@@ -12,6 +12,7 @@
       --bg: #FFF8F0; --dark: #2D2D2D; --card-radius: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body { font-family: 'Kosugi Maru', sans-serif; background: var(--bg); min-height: 100vh; overflow-x: hidden; }
     header {
       position: relative;
@@ -36,6 +37,13 @@
     .section-title { font-family:'Nunito',sans-serif; font-weight:900; font-size:28px; color:var(--dark); margin-bottom:32px; display:flex; align-items:center; gap:12px; }
     .section-title::after { content:''; flex:1; height:4px; background:linear-gradient(to right,var(--purple),transparent); border-radius:2px; }
     .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:28px; }
+
+    /* ⭐ 今月のイチオシ作品 */
+    .featured-section { margin-bottom:56px; padding:28px 28px 32px; background:#FFF3C4; border:3px solid var(--yellow); border-radius:28px; }
+    .featured-section .section-title { margin-bottom:24px; }
+    .featured-section .section-title::after { background:linear-gradient(to right,var(--orange),transparent); }
+    .featured-section .card { box-shadow:0 8px 24px rgba(255,159,67,0.25); }
+
     .card { background:white; border-radius:var(--card-radius); overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.08); transition:transform 0.25s ease,box-shadow 0.25s ease; cursor:pointer; text-decoration:none; display:block; color:inherit; }
     .card:hover { transform:translateY(-8px) rotate(-1deg); box-shadow:0 20px 40px rgba(0,0,0,0.15); }
     .card-accent{height:8px}
@@ -63,7 +71,10 @@
     .empty-state .empty-icon{font-size:80px;display:block;margin-bottom:16px}
     .empty-state p{font-size:20px}
     footer{text-align:center;padding:32px;color:#bbb;font-size:14px}
-    @media(max-width:480px){.gallery{grid-template-columns:1fr}}
+    @media(max-width:480px){
+      .gallery{grid-template-columns:1fr}
+      .featured-section{padding:20px 16px 24px}
+    }
   </style>
 </head>
 <body>
@@ -77,11 +88,20 @@
   </svg>
 </header>
 <main>
-  <h2 class="section-title">✨ 作品一覧</h2>
-  <div class="gallery" id="gallery"></div>
+  <section class="featured-section" id="featuredSection" hidden>
+    <h2 class="section-title">⭐ 今月のイチオシ作品</h2>
+    <div class="gallery" id="featuredGallery"></div>
+  </section>
+
+  <section id="listSection">
+    <h2 class="section-title">✨ 作品一覧</h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
 </main>
 <footer><p>🌟 みんなよくできました！</p></footer>
 <script>
+  const EMPTY_HTML = `<div class="empty-state"><span class="empty-icon">🚀</span><p>作品がまだありません。<br>さっそくアップロードしよう！</p></div>`;
+
   async function loadGallery() {
     const gallery = document.getElementById('gallery');
     let works = [];
@@ -91,8 +111,15 @@
       works = await res.json();
     } catch(e) {}
 
+    // 設定ファイル(任意)。なければイチオシ欄は「表示」。
+    let settings = {};
+    try {
+      const res = await fetch('settings.json', { cache: 'no-cache' });
+      if (res.ok) settings = await res.json();
+    } catch(e) {}
+
     if (works.length === 0) {
-      gallery.innerHTML = `<div class="empty-state"><span class="empty-icon">🚀</span><p>作品がまだありません。<br>さっそくアップロードしよう！</p></div>`;
+      gallery.innerHTML = EMPTY_HTML;
       return;
     }
 
@@ -100,10 +127,36 @@
     works = works.filter(w => !w.hidden);
 
     if (works.length === 0) {
-      gallery.innerHTML = `<div class="empty-state"><span class="empty-icon">🚀</span><p>作品がまだありません。<br>さっそくアップロードしよう！</p></div>`;
+      gallery.innerHTML = EMPTY_HTML;
       return;
     }
 
+    // イチオシ欄が「表示」のときだけ、featured の作品を一覧から外して上に出す。
+    // 「非表示」のときは、featured の作品も通常どおり一覧に戻る。
+    const featuredVisible = settings.featuredVisible !== false;
+    const featured = featuredVisible ? works.filter(w => w.featured === true) : [];
+    const list = works.filter(w => !featured.includes(w));
+
+    if (featured.length > 0) {
+      // featuredOrder があればその順(小さい順)、なければ新しい順のまま
+      featured.sort((a, b) => {
+        const ao = Number.isFinite(a.featuredOrder) ? a.featuredOrder : Infinity;
+        const bo = Number.isFinite(b.featuredOrder) ? b.featuredOrder : Infinity;
+        return ao - bo;
+      });
+      renderCards(document.getElementById('featuredGallery'), featured);
+      document.getElementById('featuredSection').hidden = false;
+    }
+
+    if (list.length > 0) {
+      renderCards(gallery, list);
+    } else {
+      // 全作品がイチオシの場合は、一覧の見出しごと隠す
+      document.getElementById('listSection').hidden = true;
+    }
+  }
+
+  function renderCards(container, works) {
     works.forEach(work => {
       const card = document.createElement('a');
       card.className = 'card';
@@ -130,7 +183,7 @@
           <div class="card-author">${esc(work.author || 'なまえなし')}</div>
           ${dateStr ? `<div class="card-date">📅 ${dateStr}</div>` : ''}
         </div>`;
-      gallery.appendChild(card);
+      container.appendChild(card);
     });
   }
 
