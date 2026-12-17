@@ -39,7 +39,9 @@
     .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:28px; }
 
     /* ⭐ イチオシ作品 */
-    .featured-section { margin-bottom:56px; padding:28px 28px 32px; background:#FFF3C4; border:3px solid var(--yellow); border-radius:28px; }
+    .featured-section { margin-bottom:56px; padding:28px 28px 32px; background:#FFF3C4; border:3px solid var(--yellow); border-radius:28px; width:fit-content; max-width:100%; min-width:min(100%, 360px); }
+    .featured-section .gallery { display:flex; flex-wrap:wrap; gap:28px; }
+    .featured-section .card { width:300px; max-width:100%; }
     .featured-section .section-title { margin-bottom:24px; }
     .featured-section .section-title::after { background:linear-gradient(to right,var(--orange),transparent); }
     .featured-section .card { box-shadow:0 8px 24px rgba(255,159,67,0.25); }
@@ -73,7 +75,8 @@
     footer{text-align:center;padding:32px;color:#bbb;font-size:14px}
     @media(max-width:480px){
       .gallery{grid-template-columns:1fr}
-      .featured-section{padding:20px 16px 24px}
+      .featured-section{padding:20px 16px 24px; width:100%}
+      .featured-section .card{width:100%}
     }
   </style>
 </head>
