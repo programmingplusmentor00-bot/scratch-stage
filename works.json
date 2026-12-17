@@ -118,5 +118,23 @@
     "file": "ゆうご_Gアート.html",
     "type": "html",
     "thumbnail": "ゆうご_Gアート.png"
+  },
+  {
+    "id": "好きな作品NO-1_人助け",
+    "title": "人助け",
+    "author": "好きな作品NO.1",
+    "date": "2026-12-17",
+    "file": "好きな作品NO-1_人助け.html",
+    "type": "html",
+    "thumbnail": "好きな作品NO-1_人助け.png"
+  },
+  {
+    "id": "好きな作品NO-1_宇宙戦争",
+    "title": "宇宙戦争",
+    "author": "好きな作品NO.1",
+    "date": "2026-12-17",
+    "file": "好きな作品NO-1_宇宙戦争.html",
+    "type": "html",
+    "thumbnail": "好きな作品NO-1_宇宙戦争.png"
   }
 ]
