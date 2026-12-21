@@ -127,7 +127,7 @@
     "file": "好きな作品NO-1_人助け.html",
     "type": "html",
     "thumbnail": "好きな作品NO-1_人助け.png",
-    "featured": true,
+    "featured": false,
     "hidden": true
   },
   {
@@ -138,7 +138,7 @@
     "file": "好きな作品NO-1_宇宙戦争.html",
     "type": "html",
     "thumbnail": "好きな作品NO-1_宇宙戦争.png",
-    "featured": true,
+    "featured": false,
     "hidden": true
   }
 ]
