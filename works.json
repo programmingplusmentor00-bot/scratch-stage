@@ -126,7 +126,8 @@
     "date": "2026-12-21",
     "file": "pinopino_人助け.html",
     "type": "html",
-    "thumbnail": "pinopino_人助け.png"
+    "thumbnail": "pinopino_人助け.png",
+    "featured": true
   },
   {
     "id": "コモドドラゴン_宇宙戦争",
@@ -135,6 +136,7 @@
     "date": "2026-12-21",
     "file": "コモドドラゴン_宇宙戦争.html",
     "type": "html",
-    "thumbnail": "コモドドラゴン_宇宙戦争.png"
+    "thumbnail": "コモドドラゴン_宇宙戦争.png",
+    "featured": true
   }
 ]
